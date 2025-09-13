@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightshow Sync Lite - Demo</title>
+    <style>
+        :root {
+            --primary: #0070f3;
+            --primary-dark: #0050d0;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --accent: #7e22ce;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: var(--dark);
+            font-weight: 500;
+            margin-top: 0;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .button {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-right: 12px;
+            margin-bottom: 12px;
+            font-weight: 500;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .button:active {
+            transform: translateY(0);
+        }
+        
+        .zones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .zone-btn {
+            padding: 10px 20px;
+            background-color: #f0f4f8;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: 1px solid #e0e4e8;
+        }
+        
+        .zone-btn:hover {
+            background-color: #e0e4e8;
+            color: var(--primary);
+        }
+        
+        .zone-a { border-left: 3px solid #ff5252; }
+        .zone-b { border-left: 3px solid #4caf50; }
+        .zone-c { border-left: 3px solid #2196f3; }
+        .zone-all { border-left: 3px solid #9c27b0; }
+    </style>
+</head>
+<body>
+    <h1>Lightshow Sync Lite - Demo Local</h1>
+    
+    <div class="card">
+        <h2>Panel de Administración</h2>
+        <p>Accede al panel de administración para controlar el evento:</p>
+        <a href="http://localhost:3000/admin/EVT123" class="button" target="_blank">Abrir Admin (localhost)</a>
+        <a href="javascript:void(0)" onclick="openAdmin('lan')" class="button">Abrir Admin (LAN)</a>
+    </div>
+
+    <div class="card">
+        <h2>Vista de Asistentes</h2>
+        <p>Selecciona una zona para probar la vista de asistente:</p>
+        
+        <h3>Localhost:</h3>
+        <div class="zones">
+            <a href="http://localhost:3000/a/EVT123?z=A" class="zone-btn zone-a" target="_blank">Zona A</a>
+            <a href="http://localhost:3000/a/EVT123?z=B" class="zone-btn zone-b" target="_blank">Zona B</a>
+            <a href="http://localhost:3000/a/EVT123?z=C" class="zone-btn zone-c" target="_blank">Zona C</a>
+            <a href="http://localhost:3000/a/EVT123" class="zone-btn zone-all" target="_blank">Todas las zonas</a>
+        </div>
+        
+        <h3>LAN (otros dispositivos):</h3>
+        <div class="zones">
+            <a href="javascript:void(0)" onclick="openAttendee('A')" class="zone-btn zone-a">Zona A</a>
+            <a href="javascript:void(0)" onclick="openAttendee('B')" class="zone-btn zone-b">Zona B</a>
+            <a href="javascript:void(0)" onclick="openAttendee('C')" class="zone-btn zone-c">Zona C</a>
+            <a href="javascript:void(0)" onclick="openAttendee('ALL')" class="zone-btn zone-all">Todas las zonas</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Configuración</h2>
+        <p>IP de tu red local: <span id="ipAddress">Detectando...</span></p>
+        <button onclick="refreshIP()" class="button">Actualizar IP</button>
+    </div>
+
+    <script>
+        // Función para obtener la IP local
+        async function getLocalIP() {
+            try {
+                const response = await fetch('http://localhost:3000/api/ip');
+                const data = await response.json();
+                document.getElementById('ipAddress').textContent = data.ip;
+                return data.ip;
+            } catch (error) {
+                document.getElementById('ipAddress').textContent = "192.168.20.81"; // IP por defecto
+                return "192.168.20.81";
+            }
+        }
+
+        // Refrescar la IP
+        function refreshIP() {
+            document.getElementById('ipAddress').textContent = "Detectando...";
+            getLocalIP();
+        }
+
+        // Abrir vista de admin en IP LAN
+        async function openAdmin(type) {
+            const ip = await getLocalIP();
+            window.open(`http://${ip}:3000/admin/EVT123`, '_blank');
+        }
+
+        // Abrir vista de asistente con zona específica en IP LAN
+        async function openAttendee(zone) {
+            const ip = await getLocalIP();
+            const url = zone === 'ALL' 
+                ? `http://${ip}:3000/a/EVT123` 
+                : `http://${ip}:3000/a/EVT123?z=${zone}`;
+            window.open(url, '_blank');
+        }
+
+        // Inicializar
+        window.onload = getLocalIP;
+    </script>
+</body>
+</html>

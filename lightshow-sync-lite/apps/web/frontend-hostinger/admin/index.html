@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightshow Sync Lite - Admin</title>
+    <style>
+        :root {
+            --primary: #5d48e0;
+            --primary-light: #7a6ae6;
+            --primary-dark: #4938b5;
+            --secondary: #2ec5ce;
+            --text: #333333;
+            --text-light: #666666;
+            --background: #f8f9fa;
+            --card-bg: #ffffff;
+            --border: #e0e0e0;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --border-radius: 8px;
+        }
+        
+        * {
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-md);
+        }
+        
+        header h1 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 1.6rem;
+        }
+        
+        .event-badge {
+            background-color: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+        
+        .dashboard {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+        }
+        
+        h2, h3 {
+            color: var(--primary-dark);
+            margin-top: 0;
+            font-weight: 600;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        .stat-card:nth-child(1)::before { background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+        .stat-card:nth-child(2)::before { background: linear-gradient(90deg, var(--secondary), var(--success)); }
+        .stat-card:nth-child(3)::before { background: linear-gradient(90deg, #ff5252, #ff8a80); }
+        .stat-card:nth-child(4)::before { background: linear-gradient(90deg, #4caf50, #8bc34a); }
+        .stat-card:nth-child(5)::before { background: linear-gradient(90deg, #2196f3, #03a9f4); }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 15px 0;
+            color: var(--primary);
+        }
+        
+        .panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 992px) {
+            .panel {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .control-panel, .preview {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            padding: 25px;
+            border: 1px solid var(--border);
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        select, input:not([type="color"]):not([type="checkbox"]) {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 15px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            background-color: white;
+        }
+        
+        input[type="color"] {
+            width: 100%;
+            height: 40px;
+            margin-bottom: 15px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border);
+            padding: 2px;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            margin-right: 10px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.secondary {
+            background-color: white;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        button.secondary:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .zone-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .zone-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background-color: #f0f0f0;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            border: 1px solid transparent;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .zone-btn:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        
+        .zone-btn.active {
+            background-color: var(--primary);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .preview-area {
+            background-color: #000;
+            height: 300px;
+            border-radius: var(--border-radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        ul li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        ul li:last-child {
+            border-bottom: none;
+        }
+        
+        .qr-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .qr-display {
+            display: flex;
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .qr-display {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            padding: 10px;
+        }
+        
+        .qr-code img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 5px;
+        }
+        
+        .qr-info {
+            flex: 1;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:focus + .slider {
+            box-shadow: 0 0 1px var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Lightshow Sync</h1>
+        <div class="event-badge">Evento: <span id="eventId">EVT123</span></div>
+    </header>
+    
+    <div class="container">
+        <div class="dashboard">
+            <h2>Panel de Estadísticas</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div>Asistentes Conectados</div>
+                    <div class="stat-value">24</div>
+                    <div>Total en este evento</div>
+                </div>
+                <div class="stat-card">
+                    <div>Escenas Enviadas</div>
+                    <div class="stat-value">16</div>
+                    <div>Durante este evento</div>
+                </div>
+                <div class="stat-card">
+                    <div>Zona A</div>
+                    <div class="stat-value">10</div>
+                    <div>Dispositivos conectados</div>
+                </div>
+                <div class="stat-card">
+                    <div>Zona B</div>
+                    <div class="stat-value">8</div>
+                    <div>Dispositivos conectados</div>
+                </div>
+                <div class="stat-card">
+                    <div>Zona C</div>
+                    <div class="stat-value">6</div>
+                    <div>Dispositivos conectados</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <div class="control-panel">
+                <h2>Control de Escenas</h2>
+                
+                <div>
+                    <label>Tipo de Escena</label>
+                    <select id="sceneType">
+                        <option value="SOLID">Color Sólido</option>
+                        <option value="BLINK">Parpadeo</option>
+                        <option value="WAVE">Onda</option>
+                        <option value="SPIRAL">Espiral</option>
+                        <option value="MARQUEE">Desplazamiento</option>
+                        <option value="RAINBOW">Arcoiris</option>
+                        <option value="AUDIO_TRACK">Sincronizado con Audio</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label>Color</label>
+                    <input type="color" id="sceneColor" value="#ff0000">
+                </div>
+                
+                <div>
+                    <label>Zona Objetivo</label>
+                    <div class="zone-selector">
+                        <div class="zone-btn active" onclick="selectZone('ALL')">TODAS</div>
+                        <div class="zone-btn" onclick="selectZone('A')">Zona A</div>
+                        <div class="zone-btn" onclick="selectZone('B')">Zona B</div>
+                        <div class="zone-btn" onclick="selectZone('C')">Zona C</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px; margin-bottom: 25px;">
+                    <button onclick="sendScene()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 5px; vertical-align: text-top;">
+                            <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083l6-15Zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471-.47 1.178Z"/>
+                        </svg>
+                        Enviar Escena
+                    </button>
+                    <button class="secondary" onclick="savePreset()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 5px; vertical-align: text-top;">
+                            <path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.646-2.647a.5.5 0 0 1 .708.708l-3.5 3.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1H2z"/>
+                        </svg>
+                        Guardar como Preset
+                    </button>
+                </div>
+                
+                <div class="qr-section">
+                    <h3>Compartir Evento</h3>
+                    <div class="qr-display">
+                        <div class="qr-code">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=http://localhost:3000/a/EVT123" alt="QR Code">
+                        </div>
+                        <div class="qr-info">
+                            <p>Comparta este código QR con los asistentes para que se unan al evento:</p>
+                            <div style="margin: 20px 0;">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="lanMode">
+                                    <span class="slider"></span>
+                                </label>
+                                <span>Modo LAN (para dispositivos en la misma red)</span>
+                            </div>
+                            <div>
+                                <button onclick="openTestAttendees()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 5px; vertical-align: text-top;">
+                                        <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8Zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022ZM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816ZM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>
+                                    </svg>
+                                    Abrir Asistentes de Prueba
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preview">
+                <h2>Vista Previa</h2>
+                <div class="preview-area" id="preview">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16" style="margin-bottom: 15px; opacity: 0.6;">
+                        <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                        <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                    </svg>
+                    Previsualización de la escena
+                </div>
+                
+                <h3>Actividad Reciente</h3>
+                <ul>
+                    <li>12:34:56 - Escena SOLID enviada (color: <span style="color:#FF0000">■</span> #FF0000) - Zona: TODAS</li>
+                    <li>12:30:21 - Escena BLINK enviada (color: <span style="color:#00FF00">■</span> #00FF00) - Zona: B</li>
+                    <li>12:25:10 - Usuario John conectado - Zona: A</li>
+                    <li>12:20:05 - Escena MARQUEE enviada (texto: "¡Bienvenidos!") - Zona: A</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentZone = 'ALL';
+        let presetCounter = 0;
+        let presets = [];
+        
+        // Al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            updateQRCode();
+            
+            // Event listener para el cambio de modo LAN
+            document.getElementById('lanMode').addEventListener('change', updateQRCode);
+            
+            // Event listener para cambio de tipo de escena - actualiza la previsualización
+            document.getElementById('sceneType').addEventListener('change', updatePreview);
+            
+            // Event listener para cambio de color - actualiza la previsualización
+            document.getElementById('sceneColor').addEventListener('input', updatePreview);
+            
+            // Inicializar la previsualización
+            updatePreview();
+        });
+        
+        function selectZone(zone) {
+            currentZone = zone;
+            document.querySelectorAll('.zone-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Actualizar previsualización al cambiar la zona
+            updatePreview();
+        }
+        
+        function updatePreview() {
+            const sceneType = document.getElementById('sceneType').value;
+            const color = document.getElementById('sceneColor').value;
+            
+            // Crear HTML para la previsualización según el tipo de escena
+            let previewHTML = '';
+            
+            switch(sceneType) {
+                case 'SOLID':
+                    previewHTML = `<div style="width: 100%; height: 100%; background-color: ${color}; display: flex; align-items: center; justify-content: center;">
+                        <div style="background-color: rgba(0,0,0,0.2); padding: 10px 20px; border-radius: 5px;">
+                            Zona: ${currentZone}
+                        </div>
+                    </div>`;
+                    break;
+                    
+                case 'BLINK':
+                    previewHTML = `<div style="width: 100%; height: 100%; background-color: ${color}; animation: blink 1s ease infinite alternate; display: flex; align-items: center; justify-content: center;">
+                        <div style="background-color: rgba(0,0,0,0.2); padding: 10px 20px; border-radius: 5px;">
+                            Zona: ${currentZone}
+                        </div>
+                    </div>
+                    <style>
+                        @keyframes blink { 0% { opacity: 1; } 100% { opacity: 0; } }
+                    </style>`;
+                    break;
+                    
+                case 'WAVE':
+                    previewHTML = `<div style="width: 100%; height: 100%; background: linear-gradient(to right, black, ${color}, black); background-size: 200% 100%; animation: wave 3s ease infinite; display: flex; align-items: center; justify-content: center;">
+                        <div style="background-color: rgba(0,0,0,0.2); padding: 10px 20px; border-radius: 5px;">
+                            Zona: ${currentZone}
+                        </div>
+                    </div>
+                    <style>
+                        @keyframes wave { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+                    </style>`;
+                    break;
+                    
+                case 'RAINBOW':
+                    previewHTML = `<div style="width: 100%; height: 100%; background: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet); background-size: 700% 100%; animation: rainbow 5s linear infinite; display: flex; align-items: center; justify-content: center;">
+                        <div style="background-color: rgba(0,0,0,0.2); padding: 10px 20px; border-radius: 5px; color: white;">
+                            Zona: ${currentZone}
+                        </div>
+                    </div>
+                    <style>
+                        @keyframes rainbow { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+                    </style>`;
+                    break;
+                    
+                default:
+                    previewHTML = `<div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16" style="margin-bottom: 15px; opacity: 0.6;">
+                            <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                            <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                        </svg>
+                        Tipo de escena: ${sceneType}<br>
+                        Zona: ${currentZone}
+                    </div>`;
+            }
+            
+            document.getElementById('preview').innerHTML = previewHTML;
+        }
+        
+        function sendScene() {
+            const sceneType = document.getElementById('sceneType').value;
+            const color = document.getElementById('sceneColor').value;
+            
+            // Simulación de envío con animación de progreso
+            const preview = document.getElementById('preview');
+            const originalContent = preview.innerHTML;
+            
+            preview.innerHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+                    <div class="spinner" style="width: 30px; height: 30px; border: 3px solid rgba(255,255,255,0.2); border-radius: 50%; border-top-color: white; animation: spin 1s ease-in-out infinite;"></div>
+                    <div style="margin-top: 15px;">Enviando escena...</div>
+                </div>
+                <style>
+                    @keyframes spin { to { transform: rotate(360deg); } }
+                </style>
+            `;
+            
+            // Simular un pequeño retraso para la animación
+            setTimeout(() => {
+                preview.innerHTML = originalContent;
+                
+                // Actualizar actividad
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString();
+                const newActivity = document.createElement('li');
+                
+                // Formato HTML con color muestra
+                newActivity.innerHTML = `${timeStr} - Escena ${sceneType} enviada (color: <span style="color:${color}">■</span> ${color}) - Zona: ${currentZone}`;
+                
+                const activityList = document.querySelector('.preview ul');
+                activityList.insertBefore(newActivity, activityList.firstChild);
+                
+                // Notificación más elegante (sin alert)
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background-color: rgba(0, 0, 0, 0.8);
+                    color: white;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    animation: fadeInOut 3s forwards;
+                `;
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 10px; color: #4caf50;">
+                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                        </svg>
+                        Escena ${sceneType} enviada a la zona ${currentZone}
+                    </div>
+                    <style>
+                        @keyframes fadeInOut {
+                            0% { opacity: 0; transform: translateY(-20px); }
+                            10% { opacity: 1; transform: translateY(0); }
+                            90% { opacity: 1; transform: translateY(0); }
+                            100% { opacity: 0; transform: translateY(-20px); }
+                        }
+                    </style>
+                `;
+                document.body.appendChild(notification);
+                
+                // Eliminar notificación después de 3 segundos
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 3000);
+                
+            }, 800);
+        }
+        
+        function savePreset() {
+            const sceneType = document.getElementById('sceneType').value;
+            const color = document.getElementById('sceneColor').value;
+            
+            // Incrementar contador de presets
+            presetCounter++;
+            
+            // Guardar preset
+            const preset = {
+                id: presetCounter,
+                name: `Preset ${presetCounter}`,
+                sceneType: sceneType,
+                color: color,
+                zone: currentZone
+            };
+            
+            presets.push(preset);
+            
+            // Notificación elegante
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background-color: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: fadeInOut 3s forwards;
+            `;
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 10px; color: #2196f3;">
+                        <path d="M15.988 3.012A2.25 2.25 0 0 0 13.75.75h-11A2.25 2.25 0 0 0 .512 3.012l.6 8.25a2.25 2.25 0 0 0 2.238 2.238h11a2.25 2.25 0 0 0 2.237-2.238l.601-8.25zm-2.75 8.988h-11l-.55-7.5h12.1l-.55 7.5z"/>
+                        <path d="M3.5 10h9v1h-9v-1zm0-3h9v1h-9V7z"/>
+                    </svg>
+                    Preset guardado: ${preset.name}
+                </div>
+                <style>
+                    @keyframes fadeInOut {
+                        0% { opacity: 0; transform: translateY(-20px); }
+                        10% { opacity: 1; transform: translateY(0); }
+                        90% { opacity: 1; transform: translateY(0); }
+                        100% { opacity: 0; transform: translateY(-20px); }
+                    }
+                </style>
+            `;
+            document.body.appendChild(notification);
+            
+            // Eliminar notificación después de 3 segundos
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 3000);
+        }
+        
+        function updateQRCode() {
+            const eventId = document.getElementById('eventId').textContent;
+            const isLan = document.getElementById('lanMode').checked;
+            const baseUrl = isLan ? `http://${location.hostname}:3000` : 'http://localhost:3000';
+            
+            // Actualizar la imagen del QR
+            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`${baseUrl}/a/${eventId}`)}`;
+            document.querySelector('.qr-code img').src = qrCodeUrl;
+        }
+        
+        function openTestAttendees() {
+            const eventId = document.getElementById('eventId').textContent;
+            const isLan = document.getElementById('lanMode').checked;
+            const baseUrl = isLan ? `http://${location.hostname}:3000` : 'http://localhost:3000';
+            
+            // Abrir ventanas para zonas A, B y C
+            window.open(`${baseUrl}/a/${eventId}?z=A`, '_blank');
+            window.open(`${baseUrl}/a/${eventId}?z=B`, '_blank');
+            window.open(`${baseUrl}/a/${eventId}?z=C`, '_blank');
+        }
+    </script>
+</body>
+</html>

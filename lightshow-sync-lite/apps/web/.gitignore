@@ -1,0 +1,52 @@
+# Dependencias
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Archivos de entorno
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Archivos de construcción
+/build
+/dist
+/out
+/.next
+/.nuxt
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos de desarrollo
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos de hostinger y otros despliegues (que no necesitas en GitHub)
+hostinger/
+version-estatica/
+hostinger-fixed.zip
+lightshow-sync-render.zip
+*.zip
+
+# Logs
+logs
+*.log
+
+# Directorios de cache
+.npm
+.eslintcache
+.cache
+
+# Archivos temporales
+.tmp
+.temp

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightshow Sync Lite - Asistente</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100%;
+            width: 100%;
+            background-color: #000;
+            color: white;
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+        }
+        
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: opacity 0.5s ease;
+        }
+        
+        .zone-indicator {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 500;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .zone-indicator:hover {
+            background-color: rgba(0, 0, 0, 0.7);
+            transform: translateY(-2px);
+        }
+        
+        .zone-a { border-left: 3px solid #ff5252; }
+        .zone-b { border-left: 3px solid #4caf50; }
+        .zone-c { border-left: 3px solid #2196f3; }
+        .zone-all { border-left: 3px solid #9c27b0; }
+        
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .control-btn {
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.8s ease;
+        }
+        
+        .loading-text {
+            font-size: 18px;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="spinner"></div>
+        <p class="loading-text">Conectando al evento...</p>
+    </div>
+    
+    <canvas id="canvas"></canvas>
+    <div class="zone-indicator" id="zoneIndicator">Zona A</div>
+    <div class="controls">
+        <button class="control-btn" onclick="toggleFullscreen()" title="Pantalla completa">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1h-4zM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5zM.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5zm15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5z"/>
+            </svg>
+        </button>
+        <button class="control-btn" onclick="requestWakeLock()" title="Mantener pantalla encendida">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M2 6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6zm2-1a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4zm7 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        // Obtener parámetros de la URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const userZone = urlParams.get('z') || 'ALL';
+        
+        // Actualizar indicador de zona
+        const zoneIndicator = document.getElementById('zoneIndicator');
+        zoneIndicator.textContent = userZone === 'ALL' ? 'Todas las zonas' : `Zona ${userZone}`;
+        
+        // Aplicar clase de estilo según la zona
+        if (userZone === 'A') {
+            zoneIndicator.classList.add('zone-a');
+        } else if (userZone === 'B') {
+            zoneIndicator.classList.add('zone-b');
+        } else if (userZone === 'C') {
+            zoneIndicator.classList.add('zone-c');
+        } else {
+            zoneIndicator.classList.add('zone-all');
+        }
+        
+        // Canvas setup
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Configurar tamaño del canvas
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        
+        // Variables para animación
+        let currentScene = {
+            kind: 'SOLID',
+            color: '#333333'
+        };
+        
+        let lastTime = 0;
+        
+        // Función de animación
+        function animate(timestamp) {
+            const elapsed = timestamp - lastTime;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar escena según el tipo
+            switch (currentScene.kind) {
+                case 'SOLID':
+                    ctx.fillStyle = currentScene.color;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    break;
+                    
+                case 'BLINK':
+                    const blinkRate = 500; // ms
+                    const isVisible = Math.floor(timestamp / blinkRate) % 2 === 0;
+                    ctx.fillStyle = isVisible ? currentScene.color : '#000000';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    break;
+                    
+                case 'WAVE':
+                    drawWave(timestamp);
+                    break;
+                    
+                case 'RAINBOW':
+                    drawRainbow(timestamp);
+                    break;
+                    
+                default:
+                    ctx.fillStyle = '#333333';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '20px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Esperando escena...', canvas.width/2, canvas.height/2);
+            }
+            
+            lastTime = timestamp;
+            requestAnimationFrame(animate);
+        }
+        
+        // Dibujar onda
+        function drawWave(timestamp) {
+            const frequency = currentScene.frequency || 1;
+            const amplitude = currentScene.amplitude || 50;
+            const phaseShift = (timestamp / 1000) * Math.PI * 2;
+            
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height / 2);
+            
+            for (let x = 0; x < canvas.width; x++) {
+                const y = canvas.height / 2 + 
+                          amplitude * Math.sin((x / canvas.width) * Math.PI * 2 * frequency + phaseShift);
+                ctx.lineTo(x, y);
+            }
+            
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.lineTo(0, canvas.height);
+            ctx.closePath();
+            
+            ctx.fillStyle = currentScene.color || '#0070f3';
+            ctx.fill();
+        }
+        
+        // Dibujar arco iris
+        function drawRainbow(timestamp) {
+            const speed = currentScene.speed || 1;
+            const time = timestamp * speed / 1000;
+            
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+            
+            const hueOffset = (time * 30) % 360;
+            for (let i = 0; i < 1; i += 0.1) {
+                const hue = (hueOffset + i * 360) % 360;
+                gradient.addColorStop(i, `hsl(${hue}, 100%, 50%)`);
+            }
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // Simular recepción de escenas
+        function simulateSceneReceiver() {
+            // Escenas de ejemplo
+            const sceneTypes = [
+                { kind: 'SOLID', color: '#FF0000' },
+                { kind: 'SOLID', color: '#00FF00' },
+                { kind: 'SOLID', color: '#0000FF' },
+                { kind: 'BLINK', color: '#FF00FF', frequency: 2 },
+                { kind: 'WAVE', color: '#00FFFF', frequency: 2, amplitude: 50 },
+                { kind: 'RAINBOW', speed: 1 }
+            ];
+            
+            // Asignar una escena aleatoria cada 5 segundos
+            setInterval(() => {
+                // Determinar si esta escena es para nuestra zona
+                const targetZone = Math.random() < 0.5 ? userZone : (Math.random() < 0.5 ? 'ALL' : ['A', 'B', 'C'][Math.floor(Math.random() * 3)]);
+                
+                // Solo procesar escenas para nuestra zona o ALL
+                if (targetZone === userZone || targetZone === 'ALL') {
+                    currentScene = sceneTypes[Math.floor(Math.random() * sceneTypes.length)];
+                    console.log(`Nueva escena recibida (${currentScene.kind}) para zona ${targetZone}`);
+                } else {
+                    console.log(`Escena ignorada, dirigida a zona ${targetZone}`);
+                }
+            }, 5000);
+        }
+        
+        // Pantalla completa
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+        
+        // Mantener pantalla encendida
+        async function requestWakeLock() {
+            if ('wakeLock' in navigator) {
+                try {
+                    const wakeLock = await navigator.wakeLock.request('screen');
+                    console.log('Wake Lock activo');
+                    
+                    wakeLock.addEventListener('release', () => {
+                        console.log('Wake Lock liberado');
+                    });
+                } catch (err) {
+                    console.error(`Error al activar Wake Lock: ${err.name}, ${err.message}`);
+                }
+            } else {
+                console.warn('Wake Lock API no soportada');
+            }
+        }
+        
+        // Inicializar
+        requestAnimationFrame(animate);
+        simulateSceneReceiver();
+        requestWakeLock();
+        
+        // Evento de click para pantalla completa
+        document.addEventListener('click', toggleFullscreen);
+    </script>
+</body>
+</html>

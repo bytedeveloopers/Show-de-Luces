@@ -1,0 +1,4 @@
+Runtime: node
+Build:
+  - npm install
+Run: npm start
